@@ -11,11 +11,6 @@ wb_data <- WDI::WDI(
   extra = TRUE
 )
 
-saveRDS(
-  wb_data,
-  "data/world_bank_data.rds"
-)
-
 # Metadata for NY.GDP.PCAP.PP.KD # to be used in Project title etc.
 wb_metadata <- jsonlite::fromJSON(
   "https://api.worldbank.org/v2/indicator/NY.GDP.PCAP.PP.KD?format=json"
@@ -24,4 +19,7 @@ wb_metadata <- jsonlite::fromJSON(
 attr(wb_data, "indicator_name") <- wb_metadata[[2]]$name[1]
 attr(wb_data, "download_date") <- Sys.Date()
 
-saveRDS(wb_data, "data/WB_data.rds")
+saveRDS(
+  wb_data,
+  "data/world_bank_data.rds"
+)
