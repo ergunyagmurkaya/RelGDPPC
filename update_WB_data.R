@@ -1,8 +1,6 @@
-# install.packages("WDI")
+dir.create("data", showWarnings = FALSE)
 
-library(WDI)
-
-wb_raw <- WDI(
+wb_data <- WDI::WDI(
   country = "all",
   indicator = c(
     gdppc = "NY.GDP.PCAP.PP.KD",
@@ -13,9 +11,17 @@ wb_raw <- WDI(
   extra = TRUE
 )
 
-dir.create("data", showWarnings = FALSE)
-
 saveRDS(
-  wb_raw,
+  wb_data,
   "data/world_bank_data.rds"
 )
+
+# Metadata for NY.GDP.PCAP.PP.KD # to be used in Project title etc.
+wb_metadata <- jsonlite::fromJSON(
+  "https://api.worldbank.org/v2/indicator/NY.GDP.PCAP.PP.KD?format=json"
+)
+
+attr(wb_data, "indicator_name") <- wb_metadata[[2]]$name[1]
+attr(wb_data, "download_date") <- Sys.Date()
+
+saveRDS(wb_data, "data/WB_data.rds")
