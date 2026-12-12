@@ -1,50 +1,56 @@
 #
-# This is a Shiny web application. You can run the application by clicking
-# the 'Run App' button above.
-#
-# Find out more about building applications with Shiny here:
-#
-#    https://shiny.posit.co/
-#
+# Link to project results: 
+# https://ergunyagmurkaya-relgdppc.share.connect.posit.cloud
+
 
 library(shiny)
+library(shinythemes)
+library(dplyr)
 
+# renv::install("package_name")
+# renv::snapshot()
+
+wb_data <- readRDS("data/world_bank_data.rds") 
+
+wb_indicator_name <- attr(wb_data, "indicator_name")
+wb_download_date <- attr(wb_data, "download_date")
+
+wb_countries <- wb_data %>%
+  filter(
+    region != "Aggregates" | iso3c == "WLD",
+    !is.na(iso3c),
+    iso3c != ""
+  ) %>%
+  transmute(
+    COUNTRY.ID = iso3c,
+    COUNTRY = country,
+    year = as.integer(year),
+    gdppc,
+    population
+  ) %>%
+  arrange(COUNTRY.ID, year)
+
+View(wb_countries)
 # Define UI for application that draws a histogram
 ui <- fluidPage(
+  theme = shinytheme ("spacelab"),
 
-    # Application title
-    titlePanel("Old Faithful Geyser Data"),
+# Titles
+    titlePanel("Compare Relative GDP per Capita"),
+    h4(
+      paste0(
+        "An Interactive Tool for Comparing User-Defined Values with ",
+        wb_indicator_name,
+        ", Relative to the Global Mean"
+      )
+    ), # End of h4
 
-    # Sidebar with a slider input for number of bins 
-    sidebarLayout(
-        sidebarPanel(
-            sliderInput("bins",
-                        "Number of bins:",
-                        min = 1,
-                        max = 50,
-                        value = 30)
-        ),
+) # End of fluidPage
 
-        # Show a plot of the generated distribution
-        mainPanel(
-           plotOutput("distPlot")
-        )
-    )
-)
 
-# Define server logic required to draw a histogram
 server <- function(input, output) {
 
-    output$distPlot <- renderPlot({
-        # generate bins based on input$bins from ui.R
-        x    <- faithful[, 2]
-        bins <- seq(min(x), max(x), length.out = input$bins + 1)
-
-        # draw the histogram with the specified number of bins
-        hist(x, breaks = bins, col = 'darkgray', border = 'white',
-             xlab = 'Waiting time to next eruption (in mins)',
-             main = 'Histogram of waiting times')
-    })
+ 
 }
 
 # Run the application 
