@@ -30,7 +30,7 @@ wb_countries <- wb_data %>%
   ) %>%
   arrange(COUNTRY.ID, year)
 
-View(wb_countries)
+
 # Define UI for application that draws a histogram
 ui <- fluidPage(
   theme = shinytheme ("spacelab"),
