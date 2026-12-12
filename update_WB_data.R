@@ -17,6 +17,7 @@ wb_metadata <- jsonlite::fromJSON(
 )
 
 attr(wb_data, "indicator_name") <- wb_metadata[[2]]$name[1]
+attr(wb_data, "indicator_description") <- wb_metadata[[2]]$sourceNote[1]
 attr(wb_data, "download_date") <- Sys.Date()
 
 saveRDS(
