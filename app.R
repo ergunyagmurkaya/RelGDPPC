@@ -45,6 +45,14 @@ wb_countries <- wb_data %>%
   ) %>%
   arrange(country.id, year)
 
+global_mean <- wb_countries %>%
+  filter(country.id == "WLD") %>%
+  select(year, global_mean = gdppc)
+
+wb_countries_relative <- wb_countries %>%
+  left_join(global_mean, by = "year") %>%
+  mutate(relgdppc = gdppc / global_mean)
+
 top_10_countries <- wb_countries %>%
   filter(
     country.id != "WLD",
@@ -189,9 +197,39 @@ navbarPage(
     value = "relative_gdp",
     icon = icon("chart-line"),
     
-    # Existing relative GDP per capita UI
+    sidebarPanel(width = 3,
+                 class = "checkbox-scrollable",
+                 tags$p("At page-load, the top 10 most populous countries are selected based on the populations in", population_reference_year),
+                 tags$h3("Filters:"),
+                 sliderInput(
+                   inputId = "year_range_2",
+                   label = "Select year range:",
+                   min = min(wb_countries_relative$year, na.rm = TRUE),
+                   max = max(wb_countries_relative$year, na.rm = TRUE),
+                   value = range(wb_countries_relative$year, na.rm = TRUE),
+                   step = 1,
+                   sep = ""
+                 ),
+                 checkboxGroupInput(
+                   "checkbox_group_2",
+                   "Countries",
+                   choices = setNames(
+                     unique(wb_countries_relative$country.id),
+                     unique(paste(
+                       wb_countries_relative$country.id,
+                       wb_countries_relative$country,
+                       sep = " - "
+                     ))
+                   ),
+                   selected = c(top_10_countries$country.id, "WLD")
+                 ) # End of checkboxGroupInput
+    ), # End of sidebarPanel
     
-  ),
+    mainPanel(width = 9,
+              h3("Relative GDP per Capita"),
+              plotOutput("relgdppc_long")
+    ) # End of mainPanel
+  ), # End of tabPanel Relavtive GDP per Capita
   
   tabPanel(
     title = "Custom Data Comparison",
@@ -229,11 +267,15 @@ output$gdppc_long <- renderPlot({
     color = country.id,
     group = country.id
   )) +
-    geom_line() +
+    geom_line(aes(linewidth = country.id == "WLD")) +
+    scale_linewidth_manual(
+      values = c("FALSE" = 0.5, "TRUE" = 1),
+      guide = "none"
+    ) +
     scale_color_manual(values = all_country_colors) +
     geom_text_repel(
       data = last_values1,
-      aes(label = country.id,),
+      aes(label = ifelse(country.id == "WLD", "GM", country.id)),
       direction = "y",
       hjust = 0,
       nudge_x = 1,
@@ -259,8 +301,70 @@ output$gdppc_long <- renderPlot({
     theme(legend.position = "none")
   
 }, height = 700, res = 96) 
+
+
+## Tab 3 - Relative GDP per Capita
+
+output$relgdppc_long <- renderPlot({
+  
+  selected_data2 <- wb_countries_relative %>%
+    dplyr::filter(
+      country.id %in% input$checkbox_group_2,
+      year >= input$year_range_2[1],
+      year <= input$year_range_2[2]
+    )
+  
+  last_values2 <- selected_data2 %>%
+    dplyr::filter(!is.na(relgdppc)) %>%
+    group_by(country.id) %>%
+    filter(year == max(year, na.rm = TRUE)) %>%
+    ungroup()
+  
+  ggplot(selected_data2, aes(
+    x = year,
+    y = relgdppc,
+    color = country.id,
+    group = country.id
+  )) +
+    geom_line(aes(linewidth = country.id == "WLD")) +
+    scale_linewidth_manual(
+      values = c("FALSE" = 0.5, "TRUE" = 1),
+      guide = "none"
+    ) +
+    scale_color_manual(values = all_country_colors) +
+    geom_text_repel(
+      data = last_values2,
+      aes(label = ifelse(country.id == "WLD", "GM", country.id)),
+      direction = "y",
+      hjust = 0,
+      nudge_x = 1,
+      max.overlaps = Inf,
+      segment.color = NA,
+      show.legend = FALSE
+    ) +
+    scale_x_continuous(
+      expand = expansion(mult = c(0.02, 0.02))
+    ) +
+    scale_y_continuous(
+      labels = scales::label_number(
+        big.mark = ".",
+        decimal.mark = ","
+      )
+    ) +
+    coord_cartesian(clip = "off") +
+    labs(
+      x = "Year",
+      y = "Relative GDP per Capita",
+      title = "GDP per Capita Relative to Global Mean"
+    ) +
+    theme(legend.position = "none")
+  
+}, height = 700, res = 96)
+
+
    
 }
+
 
 # Run the application 
 shinyApp(ui = ui, server = server)
