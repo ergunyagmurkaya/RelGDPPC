@@ -2,13 +2,19 @@
 # Link to project results: 
 # https://ergunyagmurkaya-relgdppc.share.connect.posit.cloud
 
+# Link to GitHub repo:
+# https://github.com/ergunyagmurkaya/RelGDPPC
+
 
 library(shiny)
 library(shinythemes)
 library(dplyr)
+library(ggplot2)
+library(ggrepel)
 
-# renv::install("shinyjs")
+# renv::install("ggrepel")
 # renv::snapshot()
+# observe({  print(selected_data1()) })
 
 wb_data <- readRDS("data/world_bank_data.rds") 
 
@@ -21,7 +27,7 @@ population_reference_year <- wb_data %>%
     iso3c == "WLD",
     !is.na(population)
   ) %>%
-  summarise(year = max(as.integer(year))) %>%
+  summarise(year = max(as.integer(year))) %>% 
   pull(year)
 
 wb_countries <- wb_data %>%
@@ -47,6 +53,12 @@ top_10_countries <- wb_countries %>%
   ) %>%
   arrange(desc(population)) %>%
   slice_head(n = 10)
+
+flag_weighted_palette <- readRDS("flag_weighted_palette.rds")
+all_country_colors <- setNames(
+  flag_weighted_palette$unified_hex,
+  flag_weighted_palette$iso_alpha3
+)
 
 # Define the UI 
 ui <- fluidPage(
@@ -135,9 +147,40 @@ navbarPage(
   tabPanel(
     title = "GDP per Capita",
     value = "gdp",
-    icon = icon("chart-bar")
+    icon = icon("chart-bar"),
     
-    # Existing GDP per capita UI
+    sidebarPanel( width = 3,
+                  class = "checkbox-scrollable",
+                  tags$p("At page-load, the top 10 most populous countries are selected based on the populations in", population_reference_year),
+                  tags$h3("Filters:"),
+                  sliderInput(
+                    inputId = "year_range_1",
+                    label = "Select year range:",
+                    min = min(wb_countries$year, na.rm = TRUE),
+                    max = max(wb_countries$year, na.rm = TRUE),
+                    value = range(wb_countries$year, na.rm = TRUE),
+                    step = 1,
+                    sep = ""
+                  ),
+                  checkboxGroupInput(
+                    "checkbox_group_1", 
+                    "Countries", 
+                    choices = setNames(
+                      unique(wb_countries$country.id),
+                      unique(paste(
+                        wb_countries$country.id,
+                        wb_countries$country,
+                        sep = " - "
+                      )
+                    )),
+                    selected = c(top_10_countries$country.id, "WLD")
+                  ) # End of checkboxGroupInput 
+    ), # End of sidebarPanel 
+    
+    mainPanel(width = 9,
+               h3("GDP per Capita and Global Mean"), 
+               plotOutput("gdppc_long")
+    ) # End of mainPanel
     
   ),
   
@@ -165,7 +208,58 @@ navbarPage(
 
 server <- function(input, output, session) {
 
- 
+## Tab 2 - GDP per Capita
+
+output$gdppc_long <- renderPlot({    
+  selected_data1 <- wb_countries %>%
+    dplyr::filter(
+      country.id %in% input$checkbox_group_1,
+      year >= input$year_range_1[1],
+      year <= input$year_range_1[2]
+    )
+  last_values1 <- selected_data1 %>%
+    dplyr::filter(!is.na(gdppc)) %>%
+    group_by(country.id) %>%
+    filter(year == max(year, na.rm = TRUE)) %>%
+    ungroup()
+  
+  ggplot(selected_data1, aes(
+    x = year,
+    y = gdppc,
+    color = country.id,
+    group = country.id
+  )) +
+    geom_line() +
+    scale_color_manual(values = all_country_colors) +
+    geom_text_repel(
+      data = last_values1,
+      aes(label = country.id,),
+      direction = "y",
+      hjust = 0,
+      nudge_x = 1,
+      max.overlaps = Inf,
+      segment.color = NA,
+      show.legend = FALSE
+    ) +
+    scale_x_continuous(
+      expand = expansion(mult = c(0.02, 0.02))
+    ) +
+    scale_y_continuous(
+      labels = scales::label_number(
+        big.mark = ".",
+        decimal.mark = ","
+      )
+    ) +
+    coord_cartesian(clip = "off") +
+    labs(
+      x = "Year",
+      y = "GDP per Capita",
+      title = "GDP per Capita and Global Mean"
+    ) +
+    theme(legend.position = "none")
+  
+}, height = 700, res = 96) 
+   
 }
 
 # Run the application 
