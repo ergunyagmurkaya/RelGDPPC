@@ -1,0 +1,68 @@
+/* =========================================
+   Scrollable checkboxGroupInput for filters
+   ========================================= */
+
+.checkbox-scrollable .shiny-options-group {
+    display: block !important;
+    max-height: 600px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 5px;
+}
+
+
+/* Space below the checkbox title */
+.checkbox-scrollable > div > label {
+    display: block;
+    margin-bottom: 15px;
+}
+
+/* Space between individual countries */
+.checkbox-scrollable .checkbox {
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+
+/* =========================================
+   Main panel first on small screens
+   ========================================= */
+
+@media (max-width: 767px) {
+
+  .tab-pane.active[data-value="gdp"],
+  .tab-pane.active[data-value="relative_gdp"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tab-pane > .col-sm-9 {
+    order: 1;
+    width: 100%;
+    flex-shrink: 0;
+  }
+
+  .tab-pane > .col-sm-3 {
+    order: 2;
+    width: 100%;
+    flex-shrink: 0;
+  }
+
+  .checkbox-scrollable {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+.tab-pane > .col-sm-9,
+.tab-pane > .col-sm-3 {
+  position: relative;
+  float: none;
+  height: auto;
+}
+
+.tab-pane > .col-sm-9 {
+  margin-bottom: 300px;
+}
+}
+
