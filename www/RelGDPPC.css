@@ -1,4 +1,22 @@
 /* =========================================
+   Round edges in well panels
+   ========================================= */
+
+.well {
+    border: 1px solid #D5D8DC;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+/* =========================================
+   Round corners for all graphs
+   ========================================= */
+
+.shiny-plot-output img {
+    border-radius: 8px;
+}
+
+/* =========================================
    Scrollable checkboxGroupInput for filters
    ========================================= */
 
@@ -66,3 +84,43 @@
 }
 }
 
+/* =========================================
+   Custom data table text color
+   ========================================= */
+
+/* Normal cell text */
+#user_input_table .handsontable td {
+    color: #333333 !important;
+}
+
+/* Invalid years cell text */
+#user_input_table .handsontable td.invalid-year {
+    background-color: #ffcccc !important;
+    color: #b30000 !important;
+    font-weight: bold;
+}
+
+
+/* =========================================
+   Add and Delete year buttons
+   ========================================= */
+
+.year-buttons {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 10px;
+}
+
+.year-buttons .btn {
+    font-size: 12px;
+    padding: 6px 10px;
+}
+
+.year-buttons .btn:disabled {
+    background-color: #777777 !important;
+    border-color: #777777 !important;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
