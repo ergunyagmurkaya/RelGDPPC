@@ -1,6 +1,8 @@
 name: Update World Bank Data
 
 on:
+  schedule:
+      - cron: '0 4 2 * *'
   workflow_dispatch:
 
 permissions:
