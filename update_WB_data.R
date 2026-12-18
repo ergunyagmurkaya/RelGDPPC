@@ -65,6 +65,23 @@ for (attribute in c("indicator_name", "indicator_description")) {
 
 message("World Bank data validation successful.")
 
+# Check whether World Bank data has changed
+
+if (file.exists("data/world_bank_data.rds")) {
+  
+  old_data <- readRDS("data/world_bank_data.rds")
+  
+  attr(old_data, "download_date") <- NULL
+  
+  new_data <- wb_data
+  attr(new_data, "download_date") <- NULL
+  
+  if (identical(old_data, new_data)) {
+    message("World Bank data has not changed. No update required.")
+    quit(save = "no", status = 0)
+  }
+}
+
 saveRDS(
   wb_data,
   "data/world_bank_data.rds"
